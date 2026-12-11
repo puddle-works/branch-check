@@ -1,12 +1,19 @@
 manifestVersion: 1
-name: "@puddleworks/puddle-template"
-version: "2026.10.26.1"
-description: "Placeholder extension from the puddle template. Replaced by the puddle's own."
+name: "@puddleworks/branch-check"
+version: "2026.12.11.1"
+description: "For one branch on one GitHub repo, report whether it exists, its head SHA, commits ahead of and behind the default branch, the pull request from it with its state and merge commit, the CI result on its head, and, given a claimed SHA, whether it matches the head and is in the default branch."
+repository: "https://github.com/puddle-works/branch-check"
+license: MIT
 visibility: private
+labels:
+  - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
+  - branch-check.app-definition.json
 models:
-  - example.ts
+  - branch_check.ts
 workflows:
-  - workflow-example.yaml
+  - workflow-branch-check.yaml
+  - workflow-branch-check-recipe.yaml
