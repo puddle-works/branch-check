@@ -88,3 +88,7 @@ Deno.test("run writes one result resource with the arguments it ran with", async
   assertEquals(writes[0].data.args, args);
   assertEquals(ResultSchema.safeParse(writes[0].data).success, true);
 });
+
+Deno.test("the app has no settings", () => {
+  assertEquals(Object.keys(GlobalArgsSchema.shape), []);
+});

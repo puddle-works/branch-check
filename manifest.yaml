@@ -5,6 +5,9 @@ description: "For one branch on one GitHub repo, report whether it exists, its h
 repository: "https://github.com/puddle-works/branch-check"
 license: MIT
 visibility: private
+labels:
+  - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
@@ -13,3 +16,4 @@ models:
   - branch_check.ts
 workflows:
   - workflow-branch-check.yaml
+  - workflow-branch-check-recipe.yaml

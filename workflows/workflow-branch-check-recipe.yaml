@@ -1,0 +1,33 @@
+id: dc0ba7dd-3f36-46e7-9b3f-77a30ddb5972
+name: "@puddleworks/branch-check-recipe"
+description: "Report one branch on one GitHub repo without calling a model."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"branch-check","extension":"@puddleworks/branch-check","pattern":"^does branch ([\\w.-]{1,64}) exist on ([\\w.-]+/[\\w.-]+)(?: ?[?.!]+)?$","dataName":"result","inputs":{"branch":{"capture":1,"as":"word"},"repo":{"capture":2,"as":"repo"}},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"That branch does not exist on the remote.","source":{"url":"http://127.0.0.1:3002/requests/cd87a815-81af-4663-86e0-51b92df9c0d2","version":1}}'
+
+inputs:
+  type: object
+  properties:
+    repo:
+      type: string
+      description: "The GitHub repo, as owner/name (puddle-works/builder-workbench)"
+    branch:
+      type: string
+      description: "The branch name on that repo (orb-setup)"
+  required:
+    - repo
+    - branch
+
+jobs:
+  - name: main
+    steps:
+      - name: run
+        task:
+          type: model_method
+          modelIdOrName: branch-check-model
+          methodName: run
+          inputs:
+            repo: ${{ inputs.repo }}
+            branch: ${{ inputs.branch }}

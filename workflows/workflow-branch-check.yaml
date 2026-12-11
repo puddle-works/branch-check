@@ -31,7 +31,7 @@ jobs:
     weight: 0
     steps:
       - name: run
-        description: "One answer for the branch when it is on the remote or a pull request came from it: repo, branch, the repo's default branch, whether the branch exists, its head SHA, commits ahead of and behind the default branch, the pull request from it (number, state open, closed or merged, merge commit and URL, or none), the CI result on its head (passed, failed, pending or none), and, given a claimed SHA, whether it matches the head and whether it is in the default branch; plus one line of text per fact, which the recipe shows. Several pull requests from the branch: the open one, else the latest merged, else the latest closed. Branch deleted but a pull request came from it: the CI result and the claimed-SHA match use the pull request's last head commit, labelled as that, and there are no ahead or behind counts. CI: failed if any check run or status failed, was cancelled or timed out; pending if any is still running; passed if all finished and passed (skipped and neutral count as passed); none if there are none. No answer when the branch is not on the remote and no pull request came from it. A repo that does not exist or cannot be read fails the run with that message."
+        description: "One answer for the branch when it is on the remote or a pull request came from it, with one line of text per fact; no answer when the branch is not on the remote and no pull request came from it."
         dependsOn: []
         weight: 0
         allowFailure: false

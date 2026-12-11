@@ -43,7 +43,7 @@ Test it:
 ```bash
 DENO=$(swamp doctor extensions --json | jq -r '.denoPath')
 $DENO check extensions/models/branch_check.ts
-$DENO test extensions/models/branch_check_test.ts
+$DENO test --allow-read --allow-run --allow-env extensions/models/
 ```
 
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
