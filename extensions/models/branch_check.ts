@@ -149,7 +149,11 @@ function refPath(ref: string): string {
 
 /** A failed gh call, with its HTTP status when gh printed one. */
 class GhFailure extends Error {
-  constructor(message: string, readonly status: number | null) {
+  constructor(
+    message: string,
+    readonly status: number | null,
+    readonly reason = "",
+  ) {
     super(message);
   }
 }
@@ -184,6 +188,7 @@ async function api(gh: Gh, path: string, paginate = false): Promise<unknown> {
     throw new GhFailure(
       `${shown} failed: ${firstLine(r.stderr) || `exit code ${r.code}`}`,
       httpStatus(r),
+      firstLine(r.stderr),
     );
   }
   try {
@@ -380,8 +385,10 @@ export async function run(
     info = obj(await api(gh, base), base);
   } catch (e) {
     if (e instanceof GhFailure && (e.status === 404 || e.status === 403)) {
+      // Keep gh's reason: a rate limit or an SSO block is a 403 too.
       throw new Error(
-        `Can't read ${repo}: it doesn't exist or this gh login can't see it.`,
+        `Can't read ${repo}: it doesn't exist or this gh login can't see it.` +
+          (e.reason ? ` (${e.reason})` : ""),
       );
     }
     throw e;
@@ -434,7 +441,7 @@ export async function run(
     headSha
       ? Promise.all([
         api(gh, `${base}/commits/${headSha}/check-runs?per_page=100`, true),
-        api(gh, `${base}/commits/${headSha}/status`),
+        api(gh, `${base}/commits/${headSha}/status?per_page=100`, true),
       ])
       : Promise.resolve(null),
     claimed
@@ -483,9 +490,9 @@ export async function run(
       (p) => obj(p, "check-runs").check_runs,
     );
     const statuses = pages(
-      [obj(ci[1], "status").statuses ?? []],
+      ci[1],
       "status",
-      (p) => p,
+      (p) => obj(p, "status").statuses ?? [],
     );
     ciAnswer = { sha: headSha, result: ciResult(runs, statuses) };
   }

@@ -93,6 +93,7 @@ interface World {
   compare?: Reply;
   checkRuns?: Record<string, unknown>[][]; // pages, per SHA below
   statuses?: Record<string, unknown>[];
+  statusPages?: Record<string, unknown>[][]; // pages of statuses
   combinedState?: string;
   claim?: Reply;
   commit?: Reply;
@@ -124,12 +125,16 @@ function world(w: World = {}): Route[] {
         })),
     ],
     [
-      /^api repos\/.*\/commits\/[0-9a-f]+\/status$/,
-      () => ({
-        state: w.combinedState ?? "pending",
-        total_count: (w.statuses ?? []).length,
-        statuses: w.statuses ?? [],
-      }),
+      /^api --paginate --slurp repos\/.*\/commits\/[0-9a-f]+\/status\?per_page=100$/,
+      () => {
+        const pages = w.statusPages ?? [w.statuses ?? []];
+        const total = pages.reduce((n, p) => n + p.length, 0);
+        return pages.map((statuses) => ({
+          state: w.combinedState ?? "pending",
+          total_count: total,
+          statuses,
+        }));
+      },
     ],
     [
       /^api repos\/[^ ]+\/commits\/[0-9a-f]{7,40}$/,
@@ -607,6 +612,34 @@ Deno.test("CI: passed when everything finished well; skipped and neutral count a
   );
 });
 
+Deno.test("CI: a failing or pending status on a later page still counts", async () => {
+  const page = (n: number) =>
+    Array.from(
+      { length: n },
+      (_, i) => ({ context: `c${i}`, state: "success" }),
+    );
+  assertEquals(
+    await ciOf({
+      statusPages: [page(100), [{ context: "late", state: "failure" }]],
+    }),
+    "failed",
+  );
+  assertEquals(
+    await ciOf({
+      statusPages: [page(100), [{ context: "late", state: "pending" }]],
+    }),
+    "pending",
+  );
+  const f = fake(world());
+  await run(args(), {}, f.deps);
+  assert(
+    f.calls.includes(
+      `api --paginate --slurp repos/${R}/commits/${HEAD}/status?per_page=100`,
+    ),
+    f.calls.join("\n"),
+  );
+});
+
 Deno.test("CI: none when there are no check runs and no statuses, whatever the combined state says", async () => {
   assertEquals(
     await ciOf({ checkRuns: [[]], statuses: [], combinedState: "pending" }),
@@ -692,6 +725,13 @@ Deno.test("failures: a repo that doesn't exist or can't be seen fails with a pla
       `Can't read ${R}: it doesn't exist or this gh login can't see it.`,
     );
   }
+});
+
+Deno.test("failures: a refusal keeps gh's reason, so a rate limit doesn't read as a missing repo", async () => {
+  const f = fake(world({ repo: http(403, "API rate limit exceeded") }));
+  const e = await assertRejects(() => run(args(), {}, f.deps), Error);
+  assertStringIncludes(e.message, `Can't read ${R}`);
+  assertStringIncludes(e.message, "API rate limit exceeded (HTTP 403)");
 });
 
 Deno.test("failures: any other gh error fails with gh's message", async () => {
