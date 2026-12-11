@@ -77,3 +77,74 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# branch-check
+
+GitHub branch and delivery verification. Built by puddleworks-factory from the app spec `branch-check`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/cd87a815-81af-4663-86e0-51b92df9c0d2), version 1, hash `fa6f10bb3171500c2a3a81034f215c76203d15115a1b431d5615fc167833c7e3`.
+
+## Bounded purpose
+
+For one branch on one GitHub repo, report whether it exists, its head SHA, commits ahead of and behind the default branch, the pull request from it with its state and merge commit, the CI result on its head, and, given a claimed SHA, whether it matches the head and is in the default branch.
+
+## Inputs (the run form)
+
+- `repo` (string, required) — The GitHub repo, as owner/name (puddle-works/builder-workbench)
+- `branch` (string, required) — The branch name on that repo (orb-setup)
+- `claimedSha` (string, empty) — A commit SHA someone claims is the branch head or was delivered: full, or short with at least 7 hex characters; empty to skip the claim check
+
+## Settings (set once per model instance)
+
+None.
+
+## Output
+
+One answer for the branch when it is on the remote or a pull request came from it: repo, branch, the repo's default branch, whether the branch exists, its head SHA, commits ahead of and behind the default branch, the pull request from it (number, state open, closed or merged, merge commit and URL, or none), the CI result on its head (passed, failed, pending or none), and, given a claimed SHA, whether it matches the head and whether it is in the default branch; plus one line of text per fact, which the recipe shows. Several pull requests from the branch: the open one, else the latest merged, else the latest closed. Branch deleted but a pull request came from it: the CI result and the claimed-SHA match use the pull request's last head commit, labelled as that, and there are no ahead or behind counts. CI: failed if any check run or status failed, was cancelled or timed out; pending if any is still running; passed if all finished and passed (skipped and neutral count as passed); none if there are none. No answer when the branch is not on the remote and no pull request came from it. A repo that does not exist or cannot be read fails the run with that message.
+
+## Out of scope
+
+- Restoring or pushing branches (see #124)
+- Listing or comparing all branches in a repo (see #109)
+- Local working tree state, stashes and worktrees
+- Release and registry status (see #99)
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/branch_check.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/branch_check_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Recipe
+
+These phrases were agreed for this app:
+
+- "does branch orb-setup exist on puddle-works/builder-workbench": Whether orb-setup exists on puddle-works/builder-workbench, its head SHA, ahead and behind counts against main, its PR state and merge commit, and CI on its head.
+- "does branch slack-discussions-stand-in-agents exist on puddle-works/puddleworks-capture": The same branch report for slack-discussions-stand-in-agents on puddle-works/puddleworks-capture.
+
+No recipe was drafted, so they don't reach it yet. The recipe's piece "branch" is a word, and the example phrases can't show which word it is, so the pattern has to be written by hand.
+
+If the app can answer them with one method after all, write
+`workflows/workflow-branch-check-recipe.yaml` by hand, list it in `manifest.yaml` and
+label the manifest `puddlerouter-recipe`. Readiness then checks it.
+
+<!-- END puddleworks-factory app section -->

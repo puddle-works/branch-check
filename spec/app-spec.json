@@ -1,0 +1,71 @@
+{
+  "apiVersion": "puddleworks.dev/app-spec/v1",
+  "kind": "AppSpec",
+  "name": "branch-check",
+  "title": "GitHub branch and delivery verification",
+  "specification": {
+    "purpose": "For one branch on one GitHub repo, report whether it exists, its head SHA, commits ahead of and behind the default branch, the pull request from it with its state and merge commit, the CI result on its head, and, given a claimed SHA, whether it matches the head and is in the default branch.",
+    "inputs": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "The GitHub repo, as owner/name (puddle-works/builder-workbench)",
+        "required": true
+      },
+      {
+        "name": "branch",
+        "type": "string",
+        "description": "The branch name on that repo (orb-setup)",
+        "required": true
+      },
+      {
+        "name": "claimedSha",
+        "type": "string",
+        "description": "A commit SHA someone claims is the branch head or was delivered: full, or short with at least 7 hex characters; empty to skip the claim check",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "output": "One answer for the branch when it is on the remote or a pull request came from it: repo, branch, the repo's default branch, whether the branch exists, its head SHA, commits ahead of and behind the default branch, the pull request from it (number, state open, closed or merged, merge commit and URL, or none), the CI result on its head (passed, failed, pending or none), and, given a claimed SHA, whether it matches the head and whether it is in the default branch; plus one line of text per fact, which the recipe shows. Several pull requests from the branch: the open one, else the latest merged, else the latest closed. Branch deleted but a pull request came from it: the CI result and the claimed-SHA match use the pull request's last head commit, labelled as that, and there are no ahead or behind counts. CI: failed if any check run or status failed, was cancelled or timed out; pending if any is still running; passed if all finished and passed (skipped and neutral count as passed); none if there are none. No answer when the branch is not on the remote and no pull request came from it. A repo that does not exist or cannot be read fails the run with that message.",
+    "outOfScope": [
+      "Restoring or pushing branches (see #124)",
+      "Listing or comparing all branches in a repo (see #109)",
+      "Local working tree state, stashes and worktrees",
+      "Release and registry status (see #99)"
+    ],
+    "settings": [],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "does branch orb-setup exist on puddle-works/builder-workbench",
+          "answer": "Whether orb-setup exists on puddle-works/builder-workbench, its head SHA, ahead and behind counts against main, its PR state and merge commit, and CI on its head."
+        },
+        {
+          "phrase": "does branch slack-discussions-stand-in-agents exist on puddle-works/puddleworks-capture",
+          "answer": "The same branch report for slack-discussions-stand-in-agents on puddle-works/puddleworks-capture."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "branch",
+          "shape": "word"
+        },
+        {
+          "name": "repo",
+          "shape": "repo"
+        }
+      ],
+      "whenEmpty": "That branch does not exist on the remote."
+    },
+    "recordedBy": "Mark Ellens",
+    "recordedAt": "2026-11-30T17:55:32.191Z"
+  },
+  "delivery": {
+    "method": "packaged_script"
+  },
+  "source": {
+    "url": "http://127.0.0.1:3002/requests/cd87a815-81af-4663-86e0-51b92df9c0d2",
+    "version": 1,
+    "specHash": "fa6f10bb3171500c2a3a81034f215c76203d15115a1b431d5615fc167833c7e3"
+  }
+}

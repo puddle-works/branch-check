@@ -1,0 +1,15 @@
+manifestVersion: 1
+name: "@puddleworks/branch-check"
+version: "2026.12.11.1"
+description: "For one branch on one GitHub repo, report whether it exists, its head SHA, commits ahead of and behind the default branch, the pull request from it with its state and merge commit, the CI result on its head, and, given a claimed SHA, whether it matches the head and is in the default branch."
+repository: "https://github.com/puddle-works/branch-check"
+license: MIT
+visibility: private
+additionalFiles:
+  - README.md
+  - LICENSE
+  - branch-check.app-definition.json
+models:
+  - branch_check.ts
+workflows:
+  - workflow-branch-check.yaml

@@ -1,0 +1,111 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "cd87a815-81af-4663-86e0-51b92df9c0d2",
+    "title": "GitHub branch and delivery verification",
+    "initialDescription": "Check that claimed branches, SHAs, issues and PRs exist and match expected state.\n\nDredge found this in 9 agent sessions (Amp and Claude Code) and suggests a behavior named @puddleworks/branch-check. Scores out of 10: swampability 7.7, fun 4.3, enterprisiness 6.3. All verify remote branch and PR state against a claim..\n\nAmp (8):\n- https://ampcode.com/threads/T-01a216aa-8184-737b-af1e-dad05464b147\n- https://ampcode.com/threads/T-01a1e3bf-d377-77d5-965b-1435e6b4b5df\n- https://ampcode.com/threads/T-01a1c019-15c8-76e8-a1f7-ad29fc9c3514\n- https://ampcode.com/threads/T-01a22126-5787-7209-8df9-4424707d4738\n- https://ampcode.com/threads/T-01a1c104-791b-77cc-85b4-878bac9cb91b\n- https://ampcode.com/threads/T-01a2249b-6d98-7139-b8e0-7557657c93d6\n- https://ampcode.com/threads/T-360aa1c1-e9f6-4fcb-ac33-8a8ba20b7a8f\n- https://ampcode.com/threads/T-01a22680-d168-7005-8d55-94d3a0fd810a\nClaude Code (1):\n- file:///Users/mellens/.claude/projects/-Users-mellens-dev-migrate-claude-to-codex/cf7ad193-f414-4602-b142-e29dce7ec098.jsonl",
+    "currentProcess": "Done by hand in Amp and Claude Code sessions today. Commands seen:\n- list_repositories {\"pattern\":\"baseline\"}\n- list_repository_directory {\"repository\":\"puddle-works/Baseline-checks\"}\n- commit_search_github {\"limit\":10,\"repository\":\"puddle-works/Baseline-checks\"}\n- git ls-remote (run by the Dora thread)\n- diff_github {\"base\":\"main\",\"head\":\"release/2026.11.13.1\",\"repository\":\"puddle-works/puddleworks-factory\"}\n- diff_github {\"base\":\"main\",\"head\":\"fix/147-test-permissions\",\"repository\":\"puddle-works/puddleworks-factory\"}\n- diff_github {\"base\":\"main\",\"head\":\"fix/share-grant-accounting\",\"repository\":\"puddle-works/puddleworks-distribution\"}\n- commit_search_github {\"limit\":10,\"since\":\"2026-11-13T00:00:00Z\",\"repository\":\"puddle-works/puddleworks-factory\"}\n- list_github_issues {\"state\":\"open\",\"repository\":\"mesgme/crave\"}\n- gh pr list --repo puddle-works/builder-workbench --state all --head orb-setup --json number,state,url,mergeCommit -q . ; git ls-remote --heads origin orb-setup\n- for d in /home/user/workspace/repo /tmp/ots /tmp/pr /tmp/pro; do echo \"=== $d\"; git -C $d status -sb 2>&1 | head -10; git -C $d branch -vv 2>&1 | head -5; git -C $d stash list | head -3; done\n- gh pr view 10 --repo puddle-works/obsidian-task-scan --json state,mergeStateStatus,headRefOid -q .; gh pr checks 10 --repo puddle-works/obsidian-task-scan\n- github_repo_ci_status: {\"commitSHA\":\"d4c51b0\",\"repository\":\"puddle-works/puddleworks-capture\"}\n- diff_github: {\"base\":\"main\",\"head\":\"puck/standin-tests\",\"repository\":\"puddle-works/puddleworks-capture\"}\n- diff_github: {\"base\":\"main\",\"head\":\"puck/review-guard-tests\",\"repository\":\"puddle-works/dora-change-evidence\"}\n- get_thread_status: {\"thread\":\"https://ampcode.com/threads/T-a5106755-21f1-4eb9-acb6-2f14c19c7c0e\"}\n- send_thread_message: Heads up: #113 is already fixed on origin/main. The separate thread's PR #128 ... was merged as squash commit 434ae42.\n- git status --short; git fetch -q origin && git switch -q main && git merge -q --ff-only origin/main; git log --oneline -6; git branch -r\n- for b in issue-27-router-evidence issue-27-router-test-v2 building-empty-text fix-malformed-json-arguments slack-discussions-stand-in-agents start-building puck/docs; do echo \"$b ahead=$(git rev-list --count origin/main..origin/$b) last=$(git log -1 --format='%ad %s' --date=short origin/$b)\"; done\n- git show --stat --format='%h %an %ad %s%n%b' --date=iso caaa2fb | head -20; git diff caaa2fb origin/puck/capture-beads-sync-remote --stat",
+    "url": "http://127.0.0.1:3002/requests/cd87a815-81af-4663-86e0-51b92df9c0d2"
+  },
+  "specification": {
+    "version": 1,
+    "problemStatement": "When an agent tells me a branch, commit or PR is done, I check by hand that the branch exists on GitHub (git ls-remote), what its head SHA is, how far it is ahead of main, whether a PR from it was merged and with which commit, and whether CI passed. It takes several gh and git commands per claim and I often skip it.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/branch-check, that for one branch on one GitHub repo reports whether it exists, its head SHA, how many commits it is ahead of and behind the default branch, the PR from it with its state and merge commit, and the CI result on its head, and, when given a claimed SHA, whether the head matches it. A recipe answers \"does branch orb-setup exist on puddle-works/builder-workbench\" without calling a model.",
+    "scope": {
+      "in": [
+        "One branch on one GitHub repo (owner/name)",
+        "Whether the branch exists on the remote and its head SHA",
+        "Commits ahead of and behind the default branch",
+        "The PR whose head is the branch: number, state, merge commit and URL",
+        "CI status on the head SHA",
+        "An optional claimed SHA, reported as matching or not, and whether it is already contained in the default branch",
+        "The answer: these facts in one line each"
+      ],
+      "out": [
+        "Restoring or pushing branches (see #124)",
+        "Listing or comparing all branches in a repo (see #109)",
+        "Local working tree state, stashes and worktrees",
+        "Release and registry status (see #99)"
+      ]
+    },
+    "constraints": [
+      "Read-only: it changes nothing but its own swamp data",
+      "Answered without calling any model",
+      "Uses the existing gh login; no credentials are recorded"
+    ],
+    "assumptions": [
+      "gh is logged in with read access to the repo"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"does branch orb-setup exist on puddle-works/builder-workbench\", it answers whether the branch exists, its head SHA, ahead and behind counts against the default branch, its PR with state and merge commit, and CI on its head"
+      },
+      {
+        "id": "AC2",
+        "text": "Asked \"does branch slack-discussions-stand-in-agents exist on puddle-works/puddleworks-capture\", it answers the same for that branch"
+      },
+      {
+        "id": "AC3",
+        "text": "When the branch does not exist but a merged PR came from it, the answer says it was merged and names the merge commit"
+      },
+      {
+        "id": "AC4",
+        "text": "Given a claimed SHA, it reports whether the branch head matches it and whether the SHA is in the default branch"
+      },
+      {
+        "id": "AC5",
+        "text": "When the branch does not exist and no PR came from it, the answer is \"That branch does not exist on the remote.\""
+      },
+      {
+        "id": "AC6",
+        "text": "It writes nothing outside swamp data"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "does branch orb-setup exist on puddle-works/builder-workbench",
+          "answer": "Whether orb-setup exists on puddle-works/builder-workbench, its head SHA, ahead and behind counts against main, its PR state and merge commit, and CI on its head."
+        },
+        {
+          "phrase": "does branch slack-discussions-stand-in-agents exist on puddle-works/puddleworks-capture",
+          "answer": "The same branch report for slack-discussions-stand-in-agents on puddle-works/puddleworks-capture."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "branch",
+          "shape": "word"
+        },
+        {
+          "name": "repo",
+          "shape": "repo"
+        }
+      ],
+      "whenEmpty": "That branch does not exist on the remote.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    }
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "Mark Ellens",
+      "email": ""
+    },
+    "agreedAt": "2026-11-30T17:55:32.191Z",
+    "specHash": "fa6f10bb3171500c2a3a81034f215c76203d15115a1b431d5615fc167833c7e3"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "Mark Ellens",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-11T15:27:40.849Z"
+}

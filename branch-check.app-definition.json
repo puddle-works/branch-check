@@ -1,0 +1,7 @@
+{
+  "apiVersion": "puddleworks.dev/app-definition/v1",
+  "kind": "AppDefinition",
+  "extension": "@puddleworks/branch-check",
+  "workflow": "@puddleworks/branch-check",
+  "settings": []
+}
