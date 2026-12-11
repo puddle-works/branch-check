@@ -57,7 +57,7 @@
       ],
       "whenEmpty": "That branch does not exist on the remote."
     },
-    "recordedBy": "Mark Ellens",
+    "recordedBy": "owner",
     "recordedAt": "2026-11-30T17:55:32.191Z"
   },
   "delivery": {
