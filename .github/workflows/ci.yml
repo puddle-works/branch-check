@@ -13,24 +13,25 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
         with:
           deno-version: 2.9.7
-      - run: deno test --allow-read extensions/models/
+      - run: deno test --allow-read --allow-run --allow-env extensions/models/
       # The hook that asks before an adversarial review round (.claude/).
       - run: deno test --allow-read --allow-run .claude/
   contracts:
-    uses: puddle-works/puddle-tooling/.github/workflows/contracts-check.yml@v0.1.1
+    uses: puddle-works/puddle-tooling/.github/workflows/contracts-check.yml@v0.2.2
     with:
-      tooling-ref: v0.1.1
+      tooling-ref: v0.2.2
   guardrails:
-    uses: puddle-works/puddle-tooling/.github/workflows/guardrails-check.yml@v0.1.1
+    uses: puddle-works/puddle-tooling/.github/workflows/guardrails-check.yml@v0.2.2
     with:
-      tooling-ref: v0.1.1
+      tooling-ref: v0.2.2
   publish:
-    uses: puddle-works/puddle-tooling/.github/workflows/publish.yml@v0.1.1
+    uses: puddle-works/puddle-tooling/.github/workflows/publish.yml@v0.2.2
     with:
       visibility: private # must equal visibility: in manifest.yaml
       dry-run: true # false pushes
-      tests: deno test --allow-read extensions/models/
-      tooling-ref: v0.1.1
+      tests: deno test --allow-read --allow-run --allow-env extensions/models/
+      tooling-ref: v0.2.2
+      accepted-warnings: deno-command
     secrets:
       SWAMP_API_KEY: ${{ secrets.SWAMP_API_KEY }}
       SWAMP_SIGNIN_TOKEN: ${{ secrets.SWAMP_SIGNIN_TOKEN }}

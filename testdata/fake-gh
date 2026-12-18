@@ -1,0 +1,6 @@
+#!/bin/sh
+# A stand-in for gh in the tests of the real runner (extensions/models/_lib/gh.ts).
+if [ "$1" = sleep ]; then sleep 5; fi
+echo "args:$*"
+echo "err" >&2
+exit 3

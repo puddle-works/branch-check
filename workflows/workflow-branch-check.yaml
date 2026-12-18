@@ -1,0 +1,45 @@
+id: 9985755c-3352-4953-81cd-73c3274f312a
+name: "@puddleworks/branch-check"
+description: "For one branch on one GitHub repo, report whether it exists, its head SHA, commits ahead of and behind the default branch, the pull request from it with its state and merge commit, the CI result on its head, and, given a claimed SHA, whether it matches the head and is in the default branch."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    repo:
+      type: string
+      description: "The GitHub repo, as owner/name (puddle-works/builder-workbench)"
+    branch:
+      type: string
+      description: "The branch name on that repo (orb-setup)"
+    claimedSha:
+      type: string
+      description: "A commit SHA someone claims is the branch head or was delivered: full, or short with at least 7 hex characters; empty to skip the claim check"
+      default: ""
+  required:
+    - repo
+    - branch
+
+jobs:
+  - name: main
+    description: "Run branch-check once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One answer for the branch when it is on the remote or a pull request came from it, with one line of text per fact; no answer when the branch is not on the remote and no pull request came from it."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: branch-check-model
+          methodName: run
+          inputs:
+            repo: ${{ inputs.repo }}
+            branch: ${{ inputs.branch }}
+            claimedSha: ${{ inputs.claimedSha }}

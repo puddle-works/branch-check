@@ -1,0 +1,16 @@
+{"extension":"@puddleworks/branch-check","version":"2026.12.11.1","reviewedAt":"2026-12-11T16:50:57Z","dimensions":[
+{"id":"credentials-secrets","verdict":"pass","note":"Carried from round 1; unchanged. No settings, vault or secret; gh uses its own sign-in. The added error text is gh's first stderr line (message and HTTP status), which holds no token."},
+{"id":"logging-quality","verdict":"pass","note":"Carried from round 1. The model logs nothing. The repo-read failure now adds gh's first stderr line, e.g. '(gh: Not Found (HTTP 404))', which holds no sensitive data."},
+{"id":"error-handling","verdict":"pass","note":"Round 2, commit 3caa7b6. CR2 fixed: GhFailure keeps gh's first stderr line, and the 404/403 'Can't read' message appends it, so a rate limit or SSO 403 no longer reads as just missing. Tested with 'API rate limit exceeded (HTTP 403)'. Checked live: the missing repo answers '... (gh: Not Found (HTTP 404))'. The rest is carried from round 1."},
+{"id":"testing-completeness","verdict":"pass","note":"Round 2: 54 tests pass (make test on 3caa7b6). Added a two-page status test (failure and pending on page 2 after 100 successes, plus the exact paginated call) and a 403-reason test. The fake's status route now answers --slurp pages. CR4 closed: the manual real runs are recorded in acceptance.json and were repeated on this commit."},
+{"id":"idempotency-resilience","verdict":"pass","note":"Carried from round 1. Read-only; a rerun writes only the one result resource; each gh call has a 15 s limit and is killed at it."},
+{"id":"api-contracts","verdict":"pass","note":"Round 2. CR1 fixed: GET commits/SHA/status is now ?per_page=100 with --paginate --slurp, and pages() flattens each page's .statuses with shape checks, so a failing or pending status after the first page counts. Live, the slurped object pages parse (capture CI passed, builder-workbench none). Live paging over more than 100 statuses was not exercised: no public puddle-works commit has statuses. Check-runs, pulls and compare are carried from round 1."},
+{"id":"resource-management","verdict":"pass","note":"Carried from round 1. The timer is cleared, readers are cancelled, output is capped at 8 MiB, and there are no temp files."},
+{"id":"published-surface-hygiene","verdict":"pass","note":"Round 2. CR3 fixed: outcome-spec.v1.json request.initialDescription now gives '~/.claude/projects/…/cf7ad193-….jsonl'; git grep finds no home path in the tree. Only that description text changed, and spec/ isn't published. The manifest and README are unchanged from round 1."},
+{"id":"schema-strictness","verdict":"pass","note":"Carried from round 1; ResultSchema is unchanged."},
+{"id":"lifetime-gc","verdict":"pass","note":"Carried from round 1; one result resource, lifetime infinite, garbageCollection 20."},
+{"id":"crud-completeness","verdict":"na","note":"Carried from round 1; a read-only check with one run method."},
+{"id":"preflight-checks","verdict":"pass","note":"Carried from round 1; repo, branch and claim are validated before any call, and the repo is read first."},
+{"id":"instance-names","verdict":"pass","note":"Carried from round 1; one resource named result."},
+{"id":"data-access","verdict":"na","note":"Carried from round 1; reads no stored data."},
+{"id":"version-upgrades","verdict":"na","note":"Carried from round 1; first publish at 2026.12.11.1."}]}
